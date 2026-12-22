@@ -38,8 +38,8 @@ internal class BadgeArt(private val side: Int) : Drawable() {
 }
 
 internal class BadgeSpan(private val density: Float) : ReplacementSpan() {
-    private fun size(p: Paint) = (p.textSize * 0.94f)
-        .coerceIn(14f * density, 16f * density).roundToInt()
+    private fun size(p: Paint) = (p.textSize * 0.88f)
+        .coerceIn(11f * density, 16f * density).roundToInt()
 
     override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int,
                          fm: Paint.FontMetricsInt?): Int {
