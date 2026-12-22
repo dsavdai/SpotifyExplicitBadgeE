@@ -1,5 +1,7 @@
 package io.github.dsavdai.spotifyexplicitbadgee
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.SpannableString
@@ -21,6 +23,17 @@ internal fun View.entry(): String = try {
     if (id == View.NO_ID || id == 0) "" else resources.getResourceEntryName(id).lowercase()
 } catch (_: android.content.res.Resources.NotFoundException) { "" }
 
+internal fun View.isNowPlayingContext(): Boolean {
+    var ctx = context
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) {
+            return ctx.javaClass.name.contains("nowplaying", ignoreCase = true)
+        }
+        ctx = ctx.baseContext
+    }
+    return false
+}
+
 private class Original(v: TextView) {
     val background = v.background
     val relative = v.isPaddingRelative
@@ -36,14 +49,21 @@ private class Original(v: TextView) {
     val scale = v.textScaleX
     val sizes = if (v.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM)
         v.autoSizeTextAvailableSizes.copyOf() else null
-    val side = ((if (size >= 15 * v.resources.displayMetrics.density) 16 else 15)
-        * v.resources.displayMetrics.density).roundToInt()
+    val side = run {
+        val density = v.resources.displayMetrics.density
+        val dp = if (v.isNowPlayingContext()) {
+            if (size >= 15 * density) 16f else 15f
+        } else {
+            (size / density * 0.9f).coerceIn(11.5f, 12.5f)
+        }
+        (dp * density).roundToInt()
+    }
 
     fun applyTo(v: TextView) {
         if (sizes != null && sizes.isNotEmpty()) v.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
         v.background = GradientDrawable().apply {
             setColor(0xffb3b3b3.toInt())
-            cornerRadius = 2f * v.resources.displayMetrics.density
+            cornerRadius = side / 8f
         }
         v.setPadding(0, 0, 0, 0)
         v.gravity = Gravity.CENTER
