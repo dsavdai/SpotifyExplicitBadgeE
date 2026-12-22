@@ -126,7 +126,8 @@ class BadgeModule : IXposedHookLoadPackage {
         hook(ImageView::class.java, "onMeasure") { p ->
             val v = p.thisObject as ImageView
             if (v.drawable == null || !v.isExplicitIcon()) return@hook
-            val side = (16 * v.resources.displayMetrics.density).roundToInt()
+            val badgeDp = if (v.isNowPlayingContext()) 16f else 12.5f
+            val side = (badgeDp * v.resources.displayMetrics.density).roundToInt()
             for (arg in p.args) {
                 val spec = arg as Int
                 if (View.MeasureSpec.getMode(spec) == View.MeasureSpec.EXACTLY &&
@@ -143,7 +144,8 @@ class BadgeModule : IXposedHookLoadPackage {
             val density = v.resources.displayMetrics.density
             if (v.width > 60 * density || v.height > 28 * density || v.drawable == null) return@hook
             if (!v.isExplicitIcon()) return@hook
-            val side = minOf(v.width, v.height, (16 * density).roundToInt())
+            val maxSide = ((if (v.isNowPlayingContext()) 16f else 12.5f) * density).roundToInt()
+            val side = minOf(v.width, v.height, maxSide)
             if (side <= 0) return@hook
             val x = (v.width - side) / 2
             val y = (v.height - side) / 2
