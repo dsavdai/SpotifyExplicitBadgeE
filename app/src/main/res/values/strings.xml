@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spotify 英文 E 标</string>
+    <string name="xposed_description">将 Spotify 中文界面中的「儿童不宜」角标显示为方形 E 标。</string>
+</resources>
